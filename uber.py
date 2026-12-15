@@ -1,3 +1,4 @@
+
 # Uber Fare Prediction using Machine Learning
 
 import pandas as pd
@@ -20,23 +21,24 @@ print("\nDataset Information:")
 print(df.info())
 
 # 2. Data Preprocessing
-df.drop(['Unnamed: 0', 'key'], axis=1, inplace=True, errors='ignore')
-df.dropna(inplace=True)
+df = df.drop(['Unnamed: 0', 'key'], axis=1, errors='ignore')
+df = df.dropna()
 
 # Convert pickup_datetime
 df['pickup_datetime'] = pd.to_datetime(
     df['pickup_datetime'], errors='coerce', utc=True
 )
-df.dropna(inplace=True)
+
+df = df.dropna()
 
 # Extract date and time features
 df['hour'] = df['pickup_datetime'].dt.hour
 df['day'] = df['pickup_datetime'].dt.day
 df['month'] = df['pickup_datetime'].dt.month
 df['year'] = df['pickup_datetime'].dt.year
-df['weekday'] = df['pickup_datetime'].dt.weekday
+df['weekday'] = df['pickup_datetime'].dt.day_of_week
 
-df.drop('pickup_datetime', axis=1, inplace=True)
+df = df.drop('pickup_datetime', axis=1)
 
 # Remove invalid values
 df = df[
@@ -79,13 +81,22 @@ plt.show()
 
 # 4. Correlation Analysis
 plt.figure(figsize=(10, 6))
-sns.heatmap(df.corr(numeric_only=True),
-            annot=True, cmap='coolwarm', fmt='.2f')
+
+sns.heatmap(
+    df.corr(numeric_only=True),
+    annot=True,
+    cmap='coolwarm',
+    fmt='.2f'
+)
+
 plt.title("Correlation Heatmap")
 plt.show()
 
 print("\nCorrelation with Fare Amount:")
-print(df.corr(numeric_only=True)['fare_amount'].sort_values(ascending=False))
+print(
+    df.corr(numeric_only=True)['fare_amount']
+    .sort_values(ascending=False)
+)
 
 # 5. Select Features and Target
 X = df.drop('fare_amount', axis=1)
